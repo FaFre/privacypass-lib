@@ -10,9 +10,17 @@ echo "🤖 Building Privacy Pass FFI for Android..."
 if [ -z "$ANDROID_NDK_HOME" ]; then
     # Try common NDK locations
     if [ -d "$HOME/Library/Android/sdk/ndk" ]; then
+        # macOS Android Studio default
+        NDK_ROOT="$HOME/Library/Android/sdk/ndk"
+    elif [ -d "$HOME/Android/Sdk/ndk" ]; then
+        # Linux Android Studio default
+        NDK_ROOT="$HOME/Android/Sdk/ndk"
+    fi
+
+    if [ -n "$NDK_ROOT" ]; then
         # Find the latest NDK version
-        NDK_VERSION=$(ls -1 "$HOME/Library/Android/sdk/ndk" | sort -V | tail -n 1)
-        export ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/$NDK_VERSION"
+        NDK_VERSION=$(ls -1 "$NDK_ROOT" | sort -V | tail -n 1)
+        export ANDROID_NDK_HOME="$NDK_ROOT/$NDK_VERSION"
         echo "📍 Found Android NDK at: $ANDROID_NDK_HOME"
     else
         echo "❌ Error: ANDROID_NDK_HOME not set and couldn't find NDK"

@@ -63,4 +63,12 @@ int8_t *privacy_pass_token_finalization(const int8_t *www_authenticate_header,
  */
 void privacy_pass_free_string(int8_t *ptr);
 
+/**
+ * Return the wrapper library version string.
+ *
+ * # Safety
+ * - Caller MUST call privacy_pass_free_string on the returned pointer.
+ */
+int8_t *privacy_pass_version(void);
+
 #endif  /* KAGIPP_FFI_H */

@@ -277,6 +277,15 @@ pub unsafe extern "C" fn privacy_pass_free_string(ptr: *mut i8) {
     }
 }
 
+/// Return the wrapper library version string.
+///
+/// # Safety
+/// - Caller MUST call privacy_pass_free_string on the returned pointer.
+#[no_mangle]
+pub unsafe extern "C" fn privacy_pass_version() -> *mut i8 {
+    string_to_c_char(env!("CARGO_PKG_VERSION").to_string())
+}
+
 // -----------------------------------------------------------------------------
 // ---------------------------  Unit Tests  ------------------------------------
 // -----------------------------------------------------------------------------

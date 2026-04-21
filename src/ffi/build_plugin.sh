@@ -11,7 +11,7 @@ echo ""
 # Determine script location
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 FFI_DIR="$SCRIPT_DIR"
-PLUGIN_DIR="$SCRIPT_DIR/../../privacypass_ffi"
+PLUGIN_DIR="$SCRIPT_DIR/../../.."
 
 cd "$FFI_DIR"
 
@@ -26,19 +26,18 @@ else
 fi
 echo ""
 
-# Step 2: Build for iOS
-echo "📦 Step 2/4: Building Rust FFI for iOS..."
-echo "-------------------------------------------"
-if bash build_ios.sh; then
-    echo "✅ iOS build complete"
-else
-    echo "❌ iOS build failed"
-    exit 1
-fi
-echo ""
-
-# Step 2.5: Build for macOS (if on macOS)
+# Step 2: Build Apple libraries when supported by the host
 if [[ "$OSTYPE" == "darwin"* ]]; then
+    echo "📦 Step 2/4: Building Rust FFI for iOS..."
+    echo "-------------------------------------------"
+    if bash build_ios.sh; then
+        echo "✅ iOS build complete"
+    else
+        echo "❌ iOS build failed"
+        exit 1
+    fi
+    echo ""
+
     echo "📦 Step 2.5/5: Building Rust FFI for macOS..."
     echo "---------------------------------------------"
     if bash build_macos.sh; then
@@ -46,6 +45,10 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
     else
         echo "⚠️  macOS build failed (continuing anyway)"
     fi
+    echo ""
+else
+    echo "📦 Step 2/4: Skipping iOS/macOS builds on non-macOS host"
+    echo "----------------------------------------------------------"
     echo ""
 fi
 

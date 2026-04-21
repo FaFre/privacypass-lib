@@ -10,7 +10,7 @@ echo ""
 
 # Determine script location
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PLUGIN_DIR="$SCRIPT_DIR/../../../privacypass_ffi"
+PLUGIN_DIR="$SCRIPT_DIR/../../.."
 
 if [ ! -d "$PLUGIN_DIR" ]; then
     echo "⚠️  Warning: Flutter plugin directory not found at $PLUGIN_DIR"
@@ -22,38 +22,36 @@ fi
 
 cd "$PLUGIN_DIR"
 
-# Copy Android libraries
-if [ -f "scripts/copy_android_libs.sh" ]; then
-    echo "  • Copying Android libraries..."
-    if bash scripts/copy_android_libs.sh; then
-        echo "    ✅ Android libraries copied"
-    else
-        echo "    ❌ Failed to copy Android libraries"
-    fi
-else
-    echo "  ⚠️  Android copy script not found"
-fi
+FFI_TARGET_DIR="$SCRIPT_DIR/../target"
 
-# Copy iOS libraries
-if [ -f "scripts/copy_ios_libs.sh" ]; then
+echo "  • Copying Android libraries..."
+mkdir -p android/src/main/jniLibs/arm64-v8a
+mkdir -p android/src/main/jniLibs/armeabi-v7a
+mkdir -p android/src/main/jniLibs/x86_64
+cp "$FFI_TARGET_DIR/aarch64-linux-android/release/libkagipp_ffi.so" android/src/main/jniLibs/arm64-v8a/
+cp "$FFI_TARGET_DIR/armv7-linux-androideabi/release/libkagipp_ffi.so" android/src/main/jniLibs/armeabi-v7a/
+cp "$FFI_TARGET_DIR/x86_64-linux-android/release/libkagipp_ffi.so" android/src/main/jniLibs/x86_64/
+echo "    ✅ Android libraries copied"
+
+if [ -f "$FFI_TARGET_DIR/universal/release/libkagipp_ffi.a" ]; then
     echo "  • Copying iOS libraries..."
-    if bash scripts/copy_ios_libs.sh; then
-        echo "    ✅ iOS libraries copied"
-    else
-        echo "    ❌ Failed to copy iOS libraries"
-    fi
-else
-    echo "  ⚠️  iOS copy script not found"
+    mkdir -p ios/Frameworks
+    cp "$FFI_TARGET_DIR/universal/release/libkagipp_ffi.a" ios/Frameworks/
+    echo "    ✅ iOS device library copied"
 fi
 
-# Copy macOS libraries
-if [[ "$OSTYPE" == "darwin"* ]] && [ -f "scripts/copy_macos_libs.sh" ]; then
-    echo "  • Copying macOS libraries..."
-    if bash scripts/copy_macos_libs.sh; then
-        echo "    ✅ macOS libraries copied"
-    else
-        echo "    ❌ Failed to copy macOS libraries"
-    fi
+if [ -f "$FFI_TARGET_DIR/aarch64-apple-ios-sim/release/libkagipp_ffi.a" ]; then
+    echo "  • Copying iOS simulator library..."
+    mkdir -p ios/Frameworks
+    cp "$FFI_TARGET_DIR/aarch64-apple-ios-sim/release/libkagipp_ffi.a" ios/Frameworks/libkagipp_ffi_sim.a
+    echo "    ✅ iOS simulator library copied"
+fi
+
+if [ -f "$FFI_TARGET_DIR/release/libkagipp_ffi.dylib" ]; then
+    echo "  • Copying macOS library..."
+    mkdir -p macos/Frameworks
+    cp "$FFI_TARGET_DIR/release/libkagipp_ffi.dylib" macos/Frameworks/
+    echo "    ✅ macOS library copied"
 fi
 
 echo ""
